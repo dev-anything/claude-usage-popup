@@ -67,8 +67,9 @@ class UsageWidget(QWidget):
             )
 
         # 2. 1행 2열: 5H
-        self.claude_five_hour = QLabel("5H", alignment=Qt.AlignCenter)
+        self.claude_five_hour = QLabel("5H")
         self.claude_five_hour.setStyleSheet(constants.BLACK_TEXT)
+        self.claude_five_hour.setAlignment(Qt.AlignCenter)
         
         # 3. 1행 3열: 사용량 막대그래프
         self.claude_five_hour_graph = QProgressBar()
@@ -81,12 +82,14 @@ class UsageWidget(QWidget):
         
         
         # 4. 1행 4열: %
-        self.claude_five_hour_perc = QLabel(alignment=Qt.AlignRight)
+        self.claude_five_hour_perc = QLabel()
         self.claude_five_hour_perc.setStyleSheet(constants.BLACK_TEXT)
+        self.claude_five_hour_perc.setAlignment(Qt.AlignCenter)
         
         # 5. 2행 2열: 1W
-        self.claude_week = QLabel("1W", alignment=Qt.AlignCenter)
+        self.claude_week = QLabel("1W")
         self.claude_week.setStyleSheet(constants.BLACK_TEXT)
+        self.claude_week.setAlignment(Qt.AlignCenter)
         
         # 6. 2행 3열: 사용량 막대그래프
         self.claude_week_graph = QProgressBar()
@@ -99,6 +102,7 @@ class UsageWidget(QWidget):
         # 7. 2행 4열: %
         self.claude_week_perc = QLabel(alignment=Qt.AlignRight)
         self.claude_week_perc.setStyleSheet(constants.BLACK_TEXT)
+        self.claude_week_perc.setAlignment(Qt.AlignCenter)
         
         # 8. 1+2행 5열: agy 로고
         self.agy_icon = QLabel()
