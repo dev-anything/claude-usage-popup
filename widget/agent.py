@@ -12,10 +12,12 @@ import constants
 class Agent():
     # 1. 생성자
     def __init__(self, name):
-        self.__credential = f"C:\\Users\\{getpass.getuser()}\\.claude\\.credentials.json"
-        self.__agent_name = f"{name}-code"
-        self.__agent_ver = subprocess.run(f"{name} --version", shell=True, capture_output=True, text=True).stdout.split(maxsplit=1)[0]
-        
+        if name == "claude":
+            self.__credential = f"C:\\Users\\{getpass.getuser()}\\.claude\\.credentials.json"
+            self.__agent_name = f"{name}-code"
+            self.__agent_ver = subprocess.run(f"{name} --version", shell=True, capture_output=True, text=True).stdout.split(maxsplit=1)[0]
+        elif name == "agy":
+            self.__agent_name = name
            
     
     def get_token(self, type):
@@ -41,9 +43,12 @@ class Agent():
     
     # 2. 사용량 GET
     def get_usage(self):
+        if self.__agent_name == "agy":
+            result = subprocess.run(f"{self.__agent_name} usage", shell=False, capture_output=True, text=True).stdout.split()[5]
+            return int(result[0 : -1])
+        
         five_hour_usage = -1
         week_usage = -1
-        
         
         try:
             header = {
@@ -96,7 +101,7 @@ class Agent():
             }
             
             body = {
-                "grant-type": "refresh_token",
+                "grant_type": "refresh_token",
                 "refresh_token": self.get_token("refreshToken"),
                 "client_id": constants.CLAUDE_CLIENT_ID
             }
