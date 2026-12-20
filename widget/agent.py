@@ -44,7 +44,7 @@ class Agent():
     # 2. 사용량 GET
     def get_usage(self):
         if self.__agent_name == "agy":
-            result = subprocess.run(f"{self.__agent_name} usage", shell=False, capture_output=True, text=True).stdout.split()[5]
+            result = subprocess.run([self.__agent_name, "usage"], shell=False, capture_output=True, text=True, creationflags=subprocess.CREATE_NO_WINDOW).stdout.split()[5]
             return int(result[0 : -1])
         
         five_hour_usage = -1

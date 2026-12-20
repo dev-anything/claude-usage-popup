@@ -53,7 +53,7 @@ class UsageWidget(QWidget):
         
         self.setAttribute(Qt.WA_TranslucentBackground)  # 창 배경 투명
         self.setAttribute(Qt.WA_ShowWithoutActivating)  # 표시될 때 활성화하지 않음
-        self.setFixedSize(300, 40)                      # 창 크기
+        self.setFixedSize(350, 40)                      # 창 크기
         
         self.__claude_agent = agent.Agent("claude")
         self.__agy_agent = agent.Agent("agy")
@@ -112,7 +112,12 @@ class UsageWidget(QWidget):
                 agy_pix.scaled(40, 40, Qt.KeepAspectRatio, Qt.SmoothTransformation)
             )
         
-        # 9. 1+2행 6열: agy 주간사용량 그래프
+        # 9. 1+2행 6열: agy 1W
+        self.agy_week = QLabel("1W")
+        self.agy_week.setStyleSheet(constants.BLACK_TEXT)
+        self.agy_week.setAlignment(Qt.AlignCenter)
+        
+        # 9. 1+2행 7열: agy 주간사용량 그래프
         self.agy_week_graph = QProgressBar()
         self.agy_week_graph.setRange(0, 100)
         self.agy_week_graph.setTextVisible(False)
@@ -120,7 +125,7 @@ class UsageWidget(QWidget):
         self.agy_week_graph.setStyleSheet(constants.AGY_GRAPH_CSS)
         #self.agy_week_graph.setValue(47)
         
-        # 10. 1+2행 7열: agy 사용량 %
+        # 10. 1+2행 8열: agy 사용량 %
         self.agy_week_perc = QLabel(alignment=Qt.AlignRight)
         self.agy_week_perc.setStyleSheet(constants.BLACK_TEXT)
         self.agy_week_perc.setAlignment(Qt.AlignCenter)
@@ -137,7 +142,7 @@ class UsageWidget(QWidget):
         
         # 전체 그리드
         grid = QGridLayout(box)
-        grid.setContentsMargins(0, 0, 0, 0)
+        grid.setContentsMargins(0, 0, 6, 0)
         grid.setSpacing(4)
         
         # 요소 추가하기
@@ -149,8 +154,9 @@ class UsageWidget(QWidget):
         grid.addWidget(self.claude_week_graph, 1, 2)
         grid.addWidget(self.claude_week_perc, 1, 3)
         grid.addWidget(self.agy_icon, 0, 4, 2, 1, alignment=Qt.AlignCenter)
-        grid.addWidget(self.agy_week_graph, 0, 5, 2, 1)
-        grid.addWidget(self.agy_week_perc, 0, 6, 2, 1)
+        grid.addWidget(self.agy_week, 0, 5, 2, 1)
+        grid.addWidget(self.agy_week_graph, 0, 6, 2, 1)
+        grid.addWidget(self.agy_week_perc, 0, 7, 2, 1)
                 
         # self에 붙이기
         layout = QHBoxLayout(self)
@@ -187,6 +193,9 @@ class UsageWidget(QWidget):
         self.claude_week_perc.setText(f"{claude_week_value}%")
         self.agy_week_graph.setValue(agy_week_value)
         self.agy_week_perc.setText(f"{agy_week_value}%")
+    
+    def fetch_detach(self):
+        pass
     
     def reposition(self):
         # 작업표시줄 창 클래스명(Shell_TrayWnd)으로 작업표시줄 찾기
