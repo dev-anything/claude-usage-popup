@@ -6,7 +6,7 @@ import usagewidget
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-    app.setFont(QFont("IBM Plex Mono", 9))
+    app.setFont(QFont("IBM Plex Mono", 8))
     widget = usagewidget.UsageWidget()
     widget.show()
     sys.exit(app.exec())

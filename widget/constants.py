@@ -10,7 +10,7 @@ GRAPH_WIDTH = 50
 HWND_TOPMOST = -1           # 다른 창보다 항상 위에 배치
 SWP_NOSIZE = 0x0001         # 크기 안바꿈(너비, 높이 인자 무시)
 SWP_NOACTIVATE = 0x0010     # 이동하면서 포커스를 가져가지 않음
-X_COOR = 1550               # 위젯 가로 좌표
+X_COOR = 1400               # 위젯 가로 좌표
 
 # CSS 설정
 BLACK_TEXT = "color: black; font-size: 12px;"
