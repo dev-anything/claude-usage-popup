@@ -2,8 +2,8 @@ import ctypes
 from ctypes import wintypes
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtWidgets import QApplication, QGridLayout, QProgressBar, QWidget, QLabel, QHBoxLayout, QMenu
-from PySide6.QtGui import QPixmap, QFont
+from PySide6.QtWidgets import QApplication, QGridLayout, QProgressBar, QWidget, QLabel, QHBoxLayout, QMenu, QLayout
+from PySide6.QtGui import QPixmap
 
 import constants
 import agent
@@ -53,7 +53,7 @@ class UsageWidget(QWidget):
         
         self.setAttribute(Qt.WA_TranslucentBackground)  # 창 배경 투명
         self.setAttribute(Qt.WA_ShowWithoutActivating)  # 표시될 때 활성화하지 않음
-        self.setFixedSize(350, 40)                      # 창 크기
+        #self.setFixedSize(constants.WIDGET_WIDTH, constants.WIDGET_HEIGHT)                      # 창 크기
         
         self.__claude_agent = agent.Agent("claude")
         self.__agy_agent = agent.Agent("agy")
@@ -67,7 +67,7 @@ class UsageWidget(QWidget):
             )
 
         # 2. 1행 2열: 5H
-        self.claude_five_hour = QLabel("5H")
+        self.claude_five_hour = QLabel()
         self.claude_five_hour.setStyleSheet(constants.BLACK_TEXT)
         self.claude_five_hour.setAlignment(Qt.AlignCenter)
         
@@ -77,6 +77,7 @@ class UsageWidget(QWidget):
         self.claude_five_hour_graph.setTextVisible(False)
         self.claude_five_hour_graph.setFixedHeight(6)
         self.claude_five_hour_graph.setStyleSheet(constants.CLAUDE_GRAPH_CSS)
+        self.claude_five_hour_graph.setFixedWidth(constants.GRAPH_WIDTH)
         #self.claude_five_hour_graph.setValue(70)
 
         
@@ -87,7 +88,7 @@ class UsageWidget(QWidget):
         self.claude_five_hour_perc.setAlignment(Qt.AlignCenter)
         
         # 5. 2행 2열: 1W
-        self.claude_week = QLabel("1W")
+        self.claude_week = QLabel()
         self.claude_week.setStyleSheet(constants.BLACK_TEXT)
         self.claude_week.setAlignment(Qt.AlignCenter)
         
@@ -97,6 +98,7 @@ class UsageWidget(QWidget):
         self.claude_week_graph.setTextVisible(False)
         self.claude_week_graph.setFixedHeight(6)
         self.claude_week_graph.setStyleSheet(constants.CLAUDE_GRAPH_CSS)
+        self.claude_week_graph.setFixedWidth(constants.GRAPH_WIDTH)
         #self.claude_week_graph.setValue(50)
         
         # 7. 2행 4열: %
@@ -113,9 +115,10 @@ class UsageWidget(QWidget):
             )
         
         # 9. 1+2행 6열: agy 1W
-        self.agy_week = QLabel("1W")
+        self.agy_week = QLabel()
         self.agy_week.setStyleSheet(constants.BLACK_TEXT)
         self.agy_week.setAlignment(Qt.AlignCenter)
+        #self.agy_week.setFixedWidth(70)
         
         # 9. 1+2행 7열: agy 주간사용량 그래프
         self.agy_week_graph = QProgressBar()
@@ -123,12 +126,14 @@ class UsageWidget(QWidget):
         self.agy_week_graph.setTextVisible(False)
         self.agy_week_graph.setFixedHeight(6)
         self.agy_week_graph.setStyleSheet(constants.AGY_GRAPH_CSS)
+        self.agy_week_graph.setFixedWidth(constants.GRAPH_WIDTH)
         #self.agy_week_graph.setValue(47)
         
         # 10. 1+2행 8열: agy 사용량 %
         self.agy_week_perc = QLabel(alignment=Qt.AlignRight)
         self.agy_week_perc.setStyleSheet(constants.BLACK_TEXT)
         self.agy_week_perc.setAlignment(Qt.AlignCenter)
+        
         #self.some_label.setAlignment(Qt.AlignCenter)                     # 가로+세로 가운데
         
         
@@ -154,13 +159,14 @@ class UsageWidget(QWidget):
         grid.addWidget(self.claude_week_graph, 1, 2)
         grid.addWidget(self.claude_week_perc, 1, 3)
         grid.addWidget(self.agy_icon, 0, 4, 2, 1, alignment=Qt.AlignCenter)
-        grid.addWidget(self.agy_week, 0, 5, 2, 1)
+        grid.addWidget(self.agy_week, 0, 5, 2, 1, alignment=Qt.AlignCenter)
         grid.addWidget(self.agy_week_graph, 0, 6, 2, 1)
         grid.addWidget(self.agy_week_perc, 0, 7, 2, 1)
                 
         # self에 붙이기
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSizeConstraint(QLayout.SetFixedSize)
         layout.addWidget(box)
 
         # 위치 갱신
@@ -171,7 +177,7 @@ class UsageWidget(QWidget):
         # 사용량 갱신(3분으로 잡자 -> 180000ms)
         self.usage_timer = QTimer(self)
         self.usage_timer.timeout.connect(self.refresh_usage)
-        self.usage_timer.start(120000)
+        self.usage_timer.start(90000)
         self.refresh_usage()
     
     def refresh_position(self):
@@ -179,20 +185,19 @@ class UsageWidget(QWidget):
             self.reposition()
     
     def refresh_usage(self):
-        claude_five_hour_value, claude_week_value = self.__claude_agent.get_usage()
-        agy_week_value = self.__agy_agent.get_usage()
+        claude_five_hour_value, claude_week_value, claude_five_hour_resets_at, claude_week_resets_at = self.__claude_agent.get_usage()
+        agy_week_value, agy_resets_at = self.__agy_agent.get_usage()
         
         
-        #if claude_five_hour_value == -1 or claude_week_value == -1:
-        #    pass
-        
-        
+        self.claude_five_hour.setText(f"5H•{claude_five_hour_resets_at}")
         self.claude_five_hour_graph.setValue(claude_five_hour_value)
         self.claude_five_hour_perc.setText(f"{claude_five_hour_value}%")
+        self.claude_week.setText(f"1W•{claude_week_resets_at}")
         self.claude_week_graph.setValue(claude_week_value)
         self.claude_week_perc.setText(f"{claude_week_value}%")
-        self.agy_week_graph.setValue(agy_week_value)
-        self.agy_week_perc.setText(f"{agy_week_value}%")
+        self.agy_week.setText(f"1W•{agy_resets_at}")
+        self.agy_week_graph.setValue(100 - agy_week_value)
+        self.agy_week_perc.setText(f"{100 - agy_week_value}%")
     
     def fetch_detach(self):
         pass

@@ -6,6 +6,8 @@ import time
 import os
 import tempfile
 import sys
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 import constants
 
@@ -38,14 +40,22 @@ class Agent():
         )
         
         response.raise_for_status()
+        print("[SUCCESS] Get usage successed.")
         return response.json()
         
     
     # 2. 사용량 GET
     def get_usage(self):
         if self.__agent_name == "agy":
-            result = subprocess.run([self.__agent_name, "usage"], shell=False, capture_output=True, text=True, creationflags=subprocess.CREATE_NO_WINDOW).stdout.split()[5]
-            return int(result[0 : -1])
+            output = subprocess.run([self.__agent_name, "usage"], shell=False, capture_output=True, text=True, creationflags=subprocess.CREATE_NO_WINDOW).stdout.split()
+            remaining = output[5][0 : -1]
+            
+            resets_at_utc = datetime.fromisoformat(output[6])
+            resets_at_ko = resets_at_utc.astimezone(ZoneInfo("Asia/Seoul"))
+            resets_at = resets_at_ko.strftime("%d-%H:%M")
+            
+            
+            return int(remaining), resets_at
         
         five_hour_usage = -1
         week_usage = -1
@@ -65,8 +75,7 @@ class Agent():
                 header,
             )
             
-            five_hour_usage = response["five_hour"]["utilization"]
-            week_usage = response["seven_day"]["utilization"]
+            
             
             
         
@@ -82,15 +91,24 @@ class Agent():
                         header
                     )
                     
-                    five_hour_usage = response["five_hour"]["utilization"]
-                    week_usage = response["seven_day"]["utilization"]
-                    
                 except requests.exceptions.HTTPError as e:
                     r = e.response
                     print(f"Get usage retry failed [{e.request.method}] ==> {r}")
         
-        print("[SUCCESS] Get usage successed.")
-        return round(five_hour_usage), round(week_usage)
+        finally:
+            five_hour_usage = response["five_hour"]["utilization"]
+            week_usage = response["seven_day"]["utilization"]
+            
+            five_hour_resets_at_utc = response["five_hour"]["resets_at"]
+            week_resets_at_utc = response["seven_day"]["resets_at"]
+            
+            five_hour_resets_at_kst = datetime.fromisoformat(five_hour_resets_at_utc).astimezone(constants.KST)
+            week_resets_at_kst = datetime.fromisoformat(week_resets_at_utc).astimezone(constants.KST)
+            
+            five_hour_resets_at = five_hour_resets_at_kst.strftime("%d-%H:%M")
+            week_resets_at = week_resets_at_kst.strftime("%d-%H:%M")
+            
+            return round(five_hour_usage), round(week_usage), five_hour_resets_at, week_resets_at
     
     # 4. 토큰 갱신하기
     def renewal_access_token(self):
