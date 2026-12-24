@@ -55,8 +55,10 @@ class UsageWidget(QWidget):
         self.setAttribute(Qt.WA_ShowWithoutActivating)  # 표시될 때 활성화하지 않음
         #self.setFixedSize(constants.WIDGET_WIDTH, constants.WIDGET_HEIGHT)                      # 창 크기
         
-        self.__claude_agent = agent.Agent("claude")
-        self.__agy_agent = agent.Agent("agy")
+        self.__claude_agent = agent.ClaudeAgent("claude")
+        self.__agy_agent = agent.AgyAgent("agy")
+        #self.__claude_agent = agent.Agent("claude")
+        #self.__agy_agent = agent.Agent("agy")
         
         # 1. 1+2행 1열: 클로드 로고
         self.claude_icon = self.create_icon(constants.CLAUDE_ICON)

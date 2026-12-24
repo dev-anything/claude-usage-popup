@@ -1,34 +1,27 @@
-import getpass
-import subprocess
-import json
 import requests
 import time
 import os
-import tempfile
 import sys
+import json
+import subprocess
+import tempfile
 from datetime import datetime
-from zoneinfo import ZoneInfo
+from pathlib import Path
 
 import constants
 
-class Agent():
-    # 1. 생성자
+class ClaudeAgent():
     def __init__(self, name):
-        if name == "claude":
-            self.__credential = f"C:\\Users\\{getpass.getuser()}\\.claude\\.credentials.json"
-            self.__agent_name = f"{name}-code"
-            self.__agent_ver = subprocess.run(f"{name} --version", shell=True, capture_output=True, text=True).stdout.split(maxsplit=1)[0]
-        elif name == "agy":
-            self.__agent_name = name
-           
-    
+        self.__credential = Path.home()/".claude"/".credentials.json"
+        self.__name = f"{name}-code"
+        self.__agent_ver = subprocess.run([name, "--version"], shell=False, capture_output=True, text=True).stdout.split(maxsplit=1)[0]
+
+
     def get_token(self, type):
         with open(self.__credential, "r", encoding="utf-8") as f:
             data = json.load(f)
             return data["claudeAiOauth"][f"{type}"]
-    
-    
-     
+
     # 2. API 호출
     def api_call(self, url, method, header, body=None):
         response = requests.request(
@@ -40,62 +33,29 @@ class Agent():
         )
         
         response.raise_for_status()
-        print("[SUCCESS] API call successed.")
+        print(f"[SUCCESS] API <{method.upper()}> call successed.")
         return response.json()
-        
-    
-    # 2. 사용량 GET
+
     def get_usage(self):
-        if self.__agent_name == "agy":
-            output = subprocess.run([self.__agent_name, "usage"], shell=False, capture_output=True, text=True, creationflags=subprocess.CREATE_NO_WINDOW).stdout.split('\n')
-            result = []
-            for line in output:
-                if "Gemini" in line:
-                    parsed = line.split('\t')
-                    remain = parsed[2].replace('%', '')
-                    resets_at_ko = datetime.fromisoformat(parsed[-1]).astimezone(constants.KST)
-                    resets_at = resets_at_ko.strftime("%d-%H:%M")
-                    #result.append(parsed)
-                    result.append(100 - int(remain))
-                    result.append(resets_at)
-
-
-            #remaining = output[5][0 : -1]
-            
-            #resets_at_utc = datetime.fromisoformat(output[6])
-            #resets_at_ko = resets_at_utc.astimezone(ZoneInfo("Asia/Seoul"))
-            #resets_at = resets_at_ko.strftime("%d-%H:%M")
-            
-            
-            return result
-        
-        five_hour_usage = -1
-        week_usage = -1
+        five_hour_usage = week_usage = -1
         
         try:
-            header = {
-                "Authorization": f"Bearer {self.get_token("accessToken")}",
-                "User-Agent": f"{self.__agent_name}/{self.__agent_ver}",
-                "Content-Type": "application/json",
-                "anthropic-beta": "oauth-2025-04-20"
-            }
-            
             # 만료되기 30분 전에 갱신하기
             now = int(time.time() * 1000)
             expire = self.get_expires_time()
-            
-            #print(f"EXPIRE TIME: {expire}")
-            #print(f"        NOW: {now}")
-            #print(expire - now)
             
             if (expire - now < 1800000):
                 print("[TRY] 30 min left. renewal trying...")
                 self.renewal_access_token()
                 print("[DONE] renewal process done.")
+                
             
-            
-            
-            
+            header = {
+                "Authorization": f"Bearer {self.get_token("accessToken")}",
+                "User-Agent": f"{self.__name}/{self.__agent_ver}",
+                "Content-Type": "application/json",
+                "anthropic-beta": "oauth-2025-04-20"
+            }
             
             print("[TRY] Trying to get usage...")
             response = self.api_call(
@@ -103,7 +63,6 @@ class Agent():
                 "get",
                 header,
             )
-            
         except requests.exceptions.HTTPError as e:
             if e.request.method == "GET":
                 self.renewal_access_token()
@@ -134,8 +93,10 @@ class Agent():
             week_resets_at = week_resets_at_kst.strftime("%d-%H:%M")
             
             return round(five_hour_usage), round(week_usage), five_hour_resets_at, week_resets_at
-    
-    # 4. 토큰 갱신하기
+                
+                
+                
+        
     def renewal_access_token(self):
         try:
             print("[TRY] Try to renew token...")
@@ -209,3 +170,22 @@ class Agent():
         
         expires_at = data["claudeAiOauth"]["expiresAt"]
         return expires_at
+
+class AgyAgent():
+    def __init__(self, name):
+        self.__name = name
+    
+    
+    def get_usage(self):
+        output = subprocess.run([self.__name, "usage"], shell=False, capture_output=True, text=True).stdout.split('\n')
+        result = []
+        for line in output:
+            if "Gemini" in line:
+                parsed = line.split('\t')
+                remain = parsed[2].replace('%', '')
+                result.append(100 - int(remain))
+                resets_at_kst = datetime.fromisoformat(parsed[-1]).astimezone(constants.KST)
+                resets_at = resets_at_kst.strftime("%d-%H:%M")
+                result.append(resets_at)
+        
+        return result
