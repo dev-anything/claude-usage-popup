@@ -59,82 +59,76 @@ class UsageWidget(QWidget):
         self.__agy_agent = agent.Agent("agy")
         
         # 1. 1+2행 1열: 클로드 로고
-        self.claude_icon = QLabel()
-        claude_pix = QPixmap(str(constants.CLAUDE_ICON))
-        if not claude_pix.isNull():
-            self.claude_icon.setPixmap(
-                claude_pix.scaled(40, 40, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-            )
-
+        self.claude_icon = self.create_icon(constants.CLAUDE_ICON)
+        
         # 2. 1행 2열: 5H
-        self.claude_five_hour = QLabel()
-        self.claude_five_hour.setStyleSheet(constants.BLACK_TEXT)
-        self.claude_five_hour.setAlignment(Qt.AlignCenter)
+        self.claude_five_hour = self.create_label(constants.BLACK_TEXT)
         
         # 3. 1행 3열: 사용량 막대그래프
-        self.claude_five_hour_graph = QProgressBar()
-        self.claude_five_hour_graph.setRange(0, 100)
-        self.claude_five_hour_graph.setTextVisible(False)
-        self.claude_five_hour_graph.setFixedHeight(6)
-        self.claude_five_hour_graph.setStyleSheet(constants.CLAUDE_GRAPH_CSS)
-        self.claude_five_hour_graph.setFixedWidth(constants.GRAPH_WIDTH)
-        #self.claude_five_hour_graph.setValue(70)
-
+        self.claude_five_hour_graph = self.create_graph(
+            0,
+            100,
+            6,
+            constants.CLAUDE_GRAPH_CSS,
+            constants.GRAPH_WIDTH
+        )
         
         
         # 4. 1행 4열: %
-        self.claude_five_hour_perc = QLabel()
-        self.claude_five_hour_perc.setStyleSheet(constants.BLACK_TEXT)
-        self.claude_five_hour_perc.setAlignment(Qt.AlignCenter)
+        self.claude_five_hour_perc = self.create_label(constants.BLACK_TEXT)
         
         # 5. 2행 2열: 1W
-        self.claude_week = QLabel()
-        self.claude_week.setStyleSheet(constants.BLACK_TEXT)
-        self.claude_week.setAlignment(Qt.AlignCenter)
+        self.claude_week = self.create_label(constants.BLACK_TEXT)
+        
         
         # 6. 2행 3열: 사용량 막대그래프
-        self.claude_week_graph = QProgressBar()
-        self.claude_week_graph.setRange(0, 100)
-        self.claude_week_graph.setTextVisible(False)
-        self.claude_week_graph.setFixedHeight(6)
-        self.claude_week_graph.setStyleSheet(constants.CLAUDE_GRAPH_CSS)
-        self.claude_week_graph.setFixedWidth(constants.GRAPH_WIDTH)
-        #self.claude_week_graph.setValue(50)
+        self.claude_week_graph = self.create_graph(
+            0,
+            100,
+            6,
+            constants.CLAUDE_GRAPH_CSS,
+            constants.GRAPH_WIDTH
+        )
+        
         
         # 7. 2행 4열: %
-        self.claude_week_perc = QLabel(alignment=Qt.AlignRight)
-        self.claude_week_perc.setStyleSheet(constants.BLACK_TEXT)
-        self.claude_week_perc.setAlignment(Qt.AlignCenter)
+        self.claude_week_perc = self.create_label(constants.BLACK_TEXT)
+        
         
         # 8. 1+2행 5열: agy 로고
-        self.agy_icon = QLabel()
-        agy_pix = QPixmap(str(constants.AGY_ICON))
-        if not agy_pix.isNull():
-            self.agy_icon.setPixmap(
-                agy_pix.scaled(40, 40, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-            )
+        self.agy_icon = self.create_icon(constants.AGY_ICON)
+
         
-        # 9. 1+2행 6열: agy 1W
-        self.agy_week = QLabel()
-        self.agy_week.setStyleSheet(constants.BLACK_TEXT)
-        self.agy_week.setAlignment(Qt.AlignCenter)
-        #self.agy_week.setFixedWidth(70)
+        # 9. 1행 6열: agy 5H
+        self.agy_five_hour = self.create_label(constants.BLACK_TEXT)
         
-        # 9. 1+2행 7열: agy 주간사용량 그래프
-        self.agy_week_graph = QProgressBar()
-        self.agy_week_graph.setRange(0, 100)
-        self.agy_week_graph.setTextVisible(False)
-        self.agy_week_graph.setFixedHeight(6)
-        self.agy_week_graph.setStyleSheet(constants.AGY_GRAPH_CSS)
-        self.agy_week_graph.setFixedWidth(constants.GRAPH_WIDTH)
-        #self.agy_week_graph.setValue(47)
+        # 9. 1행 7열: agy 5시간 사용량 그래프
+        self.agy_five_hour_graph = self.create_graph(
+            0,
+            100,
+            6,
+            constants.AGY_GRAPH_CSS,
+            constants.GRAPH_WIDTH
+        )
         
-        # 10. 1+2행 8열: agy 사용량 %
-        self.agy_week_perc = QLabel(alignment=Qt.AlignRight)
-        self.agy_week_perc.setStyleSheet(constants.BLACK_TEXT)
-        self.agy_week_perc.setAlignment(Qt.AlignCenter)
         
-        #self.some_label.setAlignment(Qt.AlignCenter)                     # 가로+세로 가운데
+        # 10. 1행 8열: agy 5시간 사용량 %
+        self.agy_five_hour_perc = self.create_label(constants.BLACK_TEXT)
+        
+        # 11. 2행 6열: agy 1W
+        self.agy_week = self.create_label(constants.BLACK_TEXT)
+        
+        # 12. 2행 7열: agy 주간사용량 그래프
+        self.agy_week_graph = self.create_graph(
+            0,
+            100,
+            6,
+            constants.AGY_GRAPH_CSS,
+            constants.GRAPH_WIDTH
+        )
+        
+        # 13. agy 주간사용량 %
+        self.agy_week_perc = self.create_label(constants.BLACK_TEXT)
         
         
         # 붙일 박스
@@ -159,9 +153,12 @@ class UsageWidget(QWidget):
         grid.addWidget(self.claude_week_graph, 1, 2)
         grid.addWidget(self.claude_week_perc, 1, 3)
         grid.addWidget(self.agy_icon, 0, 4, 2, 1, alignment=Qt.AlignCenter)
-        grid.addWidget(self.agy_week, 0, 5, 2, 1, alignment=Qt.AlignCenter)
-        grid.addWidget(self.agy_week_graph, 0, 6, 2, 1)
-        grid.addWidget(self.agy_week_perc, 0, 7, 2, 1)
+        grid.addWidget(self.agy_five_hour, 0, 5)
+        grid.addWidget(self.agy_five_hour_graph, 0, 6)
+        grid.addWidget(self.agy_five_hour_perc, 0, 7)
+        grid.addWidget(self.agy_week, 1, 5)
+        grid.addWidget(self.agy_week_graph, 1, 6)
+        grid.addWidget(self.agy_week_perc, 1, 7)
                 
         # self에 붙이기
         layout = QHBoxLayout(self)
@@ -186,18 +183,24 @@ class UsageWidget(QWidget):
     
     def refresh_usage(self):
         claude_five_hour_value, claude_week_value, claude_five_hour_resets_at, claude_week_resets_at = self.__claude_agent.get_usage()
-        agy_week_value, agy_resets_at = self.__agy_agent.get_usage()
+        agy_week_value, agy_week_resets_at, agy_five_hour_value, agy_five_hour_resets_at = self.__agy_agent.get_usage()
         
         
         self.claude_five_hour.setText(f"5H•{claude_five_hour_resets_at}")
         self.claude_five_hour_graph.setValue(claude_five_hour_value)
         self.claude_five_hour_perc.setText(f"{claude_five_hour_value}%")
+        
         self.claude_week.setText(f"1W•{claude_week_resets_at}")
         self.claude_week_graph.setValue(claude_week_value)
         self.claude_week_perc.setText(f"{claude_week_value}%")
-        self.agy_week.setText(f"1W•{agy_resets_at}")
-        self.agy_week_graph.setValue(100 - agy_week_value)
-        self.agy_week_perc.setText(f"{100 - agy_week_value}%")
+        
+        self.agy_five_hour.setText(f"5H•{agy_five_hour_resets_at}")
+        self.agy_five_hour_graph.setValue(agy_five_hour_value)
+        self.agy_five_hour_perc.setText(f"{agy_five_hour_value}%")
+        
+        self.agy_week.setText(f"1W•{agy_week_resets_at}")
+        self.agy_week_graph.setValue(agy_week_value)
+        self.agy_week_perc.setText(f"{agy_week_value}%")
     
     def fetch_detach(self):
         pass
@@ -229,6 +232,37 @@ class UsageWidget(QWidget):
             0,
             constants.SWP_NOSIZE | constants.SWP_NOACTIVATE
         )
+    
+    @staticmethod
+    def create_label(style):
+        label = QLabel()
+        label.setStyleSheet(style)
+        label.setAlignment(Qt.AlignCenter)
+        
+        return label
+    
+    @staticmethod
+    def create_graph(ran_min, ran_max, height, style, width):
+        graph = QProgressBar()
+        graph.setRange(ran_min, ran_max)
+        graph.setTextVisible(False)
+        graph.setFixedHeight(height)
+        graph.setStyleSheet(style)
+        graph.setFixedWidth(width)
+        
+        return graph
+
+    @staticmethod
+    def create_icon(icon_path):
+        icon = QLabel()
+        pix = QPixmap(str(icon_path))
+        
+        if not pix.isNull():
+            icon.setPixmap(
+                pix.scaled(40, 40, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+            )
+        
+        return icon
     
     def mousePressEvent(self, event):
         if event.button() == Qt.LeftButton:

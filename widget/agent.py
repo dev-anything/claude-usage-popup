@@ -40,22 +40,34 @@ class Agent():
         )
         
         response.raise_for_status()
-        print("[SUCCESS] Get usage successed.")
+        print("[SUCCESS] API call successed.")
         return response.json()
         
     
     # 2. 사용량 GET
     def get_usage(self):
         if self.__agent_name == "agy":
-            output = subprocess.run([self.__agent_name, "usage"], shell=False, capture_output=True, text=True, creationflags=subprocess.CREATE_NO_WINDOW).stdout.split()
-            remaining = output[5][0 : -1]
+            output = subprocess.run([self.__agent_name, "usage"], shell=False, capture_output=True, text=True, creationflags=subprocess.CREATE_NO_WINDOW).stdout.split('\n')
+            result = []
+            for line in output:
+                if "Gemini" in line:
+                    parsed = line.split('\t')
+                    remain = parsed[2].replace('%', '')
+                    resets_at_ko = datetime.fromisoformat(parsed[-1]).astimezone(constants.KST)
+                    resets_at = resets_at_ko.strftime("%d-%H:%M")
+                    #result.append(parsed)
+                    result.append(100 - int(remain))
+                    result.append(resets_at)
+
+
+            #remaining = output[5][0 : -1]
             
-            resets_at_utc = datetime.fromisoformat(output[6])
-            resets_at_ko = resets_at_utc.astimezone(ZoneInfo("Asia/Seoul"))
-            resets_at = resets_at_ko.strftime("%d-%H:%M")
+            #resets_at_utc = datetime.fromisoformat(output[6])
+            #resets_at_ko = resets_at_utc.astimezone(ZoneInfo("Asia/Seoul"))
+            #resets_at = resets_at_ko.strftime("%d-%H:%M")
             
             
-            return int(remaining), resets_at
+            return result
         
         five_hour_usage = -1
         week_usage = -1
@@ -68,6 +80,23 @@ class Agent():
                 "anthropic-beta": "oauth-2025-04-20"
             }
             
+            # 만료되기 30분 전에 갱신하기
+            now = int(time.time() * 1000)
+            expire = self.get_expires_time()
+            
+            #print(f"EXPIRE TIME: {expire}")
+            #print(f"        NOW: {now}")
+            #print(expire - now)
+            
+            if (expire - now < 1800000):
+                print("[TRY] 30 min left. renewal trying...")
+                self.renewal_access_token()
+                print("[DONE] renewal process done.")
+            
+            
+            
+            
+            
             print("[TRY] Trying to get usage...")
             response = self.api_call(
                 constants.CLAUDE_GET_USAGE_URL,
@@ -75,10 +104,6 @@ class Agent():
                 header,
             )
             
-            
-            
-            
-        
         except requests.exceptions.HTTPError as e:
             if e.request.method == "GET":
                 self.renewal_access_token()
@@ -176,3 +201,11 @@ class Agent():
             
             raise
     
+    
+    # 6. 만료시간 가져오기
+    def get_expires_time(self):
+        with open(self.__credential, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        
+        expires_at = data["claudeAiOauth"]["expiresAt"]
+        return expires_at
