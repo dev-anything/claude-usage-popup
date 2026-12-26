@@ -57,8 +57,6 @@ class UsageWidget(QWidget):
         
         self.__claude_agent = agent.ClaudeAgent("claude")
         self.__agy_agent = agent.AgyAgent("agy")
-        #self.__claude_agent = agent.Agent("claude")
-        #self.__agy_agent = agent.Agent("agy")
         
         # 1. 1+2행 1열: 클로드 로고
         self.claude_icon = self.create_icon(constants.CLAUDE_ICON)
@@ -188,19 +186,19 @@ class UsageWidget(QWidget):
         agy_week_value, agy_week_resets_at, agy_five_hour_value, agy_five_hour_resets_at = self.__agy_agent.get_usage()
         
         
-        self.claude_five_hour.setText(f"5H•{claude_five_hour_resets_at}")
+        self.claude_five_hour.setText(claude_five_hour_resets_at)
         self.claude_five_hour_graph.setValue(claude_five_hour_value)
         self.claude_five_hour_perc.setText(f"{claude_five_hour_value}%")
         
-        self.claude_week.setText(f"1W•{claude_week_resets_at}")
+        self.claude_week.setText(claude_week_resets_at)
         self.claude_week_graph.setValue(claude_week_value)
         self.claude_week_perc.setText(f"{claude_week_value}%")
         
-        self.agy_five_hour.setText(f"5H•{agy_five_hour_resets_at}")
+        self.agy_five_hour.setText(agy_five_hour_resets_at)
         self.agy_five_hour_graph.setValue(agy_five_hour_value)
         self.agy_five_hour_perc.setText(f"{agy_five_hour_value}%")
         
-        self.agy_week.setText(f"1W•{agy_week_resets_at}")
+        self.agy_week.setText(agy_week_resets_at)
         self.agy_week_graph.setValue(agy_week_value)
         self.agy_week_perc.setText(f"{agy_week_value}%")
     

@@ -14,7 +14,7 @@ class ClaudeAgent():
     def __init__(self, name):
         self.__credential = Path.home()/".claude"/".credentials.json"
         self.__name = f"{name}-code"
-        self.__agent_ver = subprocess.run([name, "--version"], shell=False, capture_output=True, text=True).stdout.split(maxsplit=1)[0]
+        self.__agent_ver = subprocess.run([name, "--version"], shell=False, capture_output=True, text=True, creationflags=subprocess.CREATE_NO_WINDOW).stdout.split(maxsplit=1)[0]
 
 
     def get_token(self, type):
@@ -177,7 +177,7 @@ class AgyAgent():
     
     
     def get_usage(self):
-        output = subprocess.run([self.__name, "usage"], shell=False, capture_output=True, text=True).stdout.split('\n')
+        output = subprocess.run([self.__name, "usage"], shell=False, capture_output=True, text=True, creationflags=subprocess.CREATE_NO_WINDOW).stdout.split('\n')
         result = []
         for line in output:
             if "Gemini" in line:
